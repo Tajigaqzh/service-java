@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hp.servicejava.mapper.SysRoleMapper">
+    <resultMap id="Base" type="com.hp.servicejava.entity.SysRole">
+        <id column="id" property="id"/>
+        <result column="role_code" property="roleCode"/>
+        <result column="role_name" property="roleName"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+    <select id="selectById" resultMap="Base">
+        SELECT id, role_code, role_name, description, status, deleted, created_at, updated_at
+        FROM sys_role
+        WHERE id = #{id}
+    </select>
+    <select id="selectActiveRoleCodeByUserId" resultType="string">
+        SELECT r.role_code
+        FROM sys_user_role ur
+        INNER JOIN sys_role r ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND ur.deleted = 0
+          AND r.deleted = 0
+          AND r.status = 1
+        ORDER BY ur.created_at DESC, r.id ASC
+        LIMIT 1
+    </select>
+    <select id="selectAll" resultMap="Base">
+        SELECT id, role_code, role_name, description, status, deleted, created_at, updated_at
+        FROM sys_role
+        WHERE deleted = 0
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_role (role_code, role_name, description, status)
+        VALUES (#{roleCode}, #{roleName}, #{description}, #{status})
+    </insert>
+    <update id="softDelete">
+        UPDATE sys_role
+        SET deleted = 1
+        WHERE id = #{id}
+            AND deleted = 0
+    </update>
+</mapper>
+
+
+
+

@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hp.servicejava.mapper.SysUserMapper">
+    <resultMap id="Base" type="com.hp.servicejava.entity.SysUser">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password_hash" property="passwordHash"/>
+        <result column="nickname" property="nickname"/>
+        <result column="avatar_url" property="avatarUrl"/>
+        <result column="gender" property="gender"/>
+        <result column="email" property="email"/>
+        <result column="phone" property="phone"/>
+        <result column="status" property="status"/>
+        <result column="deleted" property="deleted"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+    <select id="selectById" resultMap="Base">
+        SELECT id, username, password_hash, nickname, avatar_url, gender, email, phone, status, deleted, created_at, updated_at
+        FROM sys_user
+        WHERE id = #{id}
+    </select>
+    <select id="selectActiveByPhone" resultMap="Base">
+        SELECT id, username, password_hash, nickname, avatar_url, gender, email, phone, status, deleted, created_at, updated_at
+        FROM sys_user
+        WHERE phone = #{phone} AND status = 1 AND deleted = 0
+        LIMIT 1
+    </select>
+    <select id="selectByPhone" resultMap="Base">
+        SELECT id, username, password_hash, nickname, avatar_url, gender, email, phone, status, deleted, created_at, updated_at
+        FROM sys_user
+        WHERE phone = #{phone}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+    <select id="selectAll" resultMap="Base">
+        SELECT id, username, password_hash, nickname, avatar_url, gender, email, phone, status, deleted, created_at, updated_at
+        FROM sys_user
+        WHERE deleted = 0
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password_hash, nickname, email, phone, status, deleted)
+        VALUES (#{username}, #{passwordHash}, #{nickname}, #{email}, #{phone}, #{status}, #{deleted})
+    </insert>
+    <update id="softDelete">
+        UPDATE sys_user
+        SET deleted = 1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+            AND deleted = 0
+    </update>
+</mapper>
+
+
+
